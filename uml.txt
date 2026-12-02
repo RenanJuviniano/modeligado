@@ -1,0 +1,320 @@
+Usuario
+composes RegistroLeitura
+---
+- nome: String
+- cpf: String
+- anoNascimento: int
+- email: String
+- dataIngresso: LocalDate
+- servidorUniversidade: boolean
+- preferencias: List<Genero>
+- pontosEngajamento: int
+- leiturasEmAndamento: List<RegistroLeitura>
+- leiturasConcluidas: List<RegistroLeitura>
+---
++ cadastrar(): void
++ alterarPreferencias(preferencias: List<Genero>): void
++ adicionarLeitura(registro: RegistroLeitura): void
++ concluirLeitura(registro: RegistroLeitura): void
++ listarLeiturasEmAndamento(): List<RegistroLeitura>
++ listarLeiturasConcluidas(): List<RegistroLeitura>
++ calcularPontosEngajamento(): int
++ adicionarPontos(pontos: int): void
++ listarDados(): String
++ estaAptoAMediar(): boolean
+---
+
+
+Mediador
+extends Usuario
+association CirculoLeitura
+---
+- matricula: String
+- circulosMediados: List<CirculoLeitura>
+---
++ criarCirculo(obra: Obra, vagas: int, metas: int): CirculoLeitura
++ iniciarCirculo(circulo: CirculoLeitura): void
++ verificarMeta(circulo: CirculoLeitura): void
++ configurarOREO(estrategia: EstrategiaRecomendacao): void
++ escolherObra(obra: Obra): void
++ listarCirculosMediados(): List<CirculoLeitura>
++ adicionarCirculoMediado(circulo: CirculoLeitura): void
++ calcularPontosEngajamento(): int
+---
+
+Obra
+---
+- codigo: String
+- titulo: String
+- autor: String
+- genero: Genero
+- paginas: int
+- anoPublicacao: int
+- dataCadastro: LocalDate
+- faixaEtaria: int
+- pontosEngajamento: int
+- numeroLeitores: int
+---
++ calcularTempoEstimado(): double
++ exibirResumo(): String
++ exibirDetalhes(): String
++ alterarTitulo(titulo: String): void
++ alterarAutor(autor: String): void
++ alterarGenero(genero: Genero): void
++ alterarPaginas(paginas: int): void
++ alterarAnoPublicacao(ano: int): void
++ alterarFaixaEtaria(idade: int): void
++ adicionarLeitor(): void
++ getCodigo(): String
+---
+
+LivroFisico
+extends Obra
+---
+- localCompra: String
+---
++ calcularTempoEstimado(): double
++ alterarLocalCompra(local: String): void
++ exibirDetalhes(): String
+---
+
+EBook
+extends Obra
+---
+- formato: Formato
+- possuiAudio: boolean
+---
++ calcularTempoEstimado(): double
++ alterarPossuiAudio(possuiAudio: boolean): void
++ exibirDetalhes(): String
+---
+
+
+ArtigoCientifico
+extends Obra
+---
+- nomePeriodico: String
+- indiceQualidade: int
+---
++ calcularTempoEstimado(): double
++ alterarIndiceQualidade(indice: int): void
++ exibirDetalhes(): String
+---
+
+RegistroLeitura
+association Obra
+composes DiarioLeitura
+---
+- obra: Obra
+- dataInicio: LocalDate
+- dataFim: LocalDate
+- status: StatusLeitura
+- velocidadeLeitura: double
+- tempoReal: double
+- diario: DiarioLeitura
+---
++ iniciarLeitura(): void
++ concluirLeitura(velocidade: double): void
++ calcularTempoReal(): double
++ calcularPontosEngajamento(): int
++ atualizarStatus(status: StatusLeitura): void
++ registrarDataFim(): void
++ getObra(): Obra
++ getStatus(): StatusLeitura
++ getTempoReal(): double
++ getDiario(): DiarioLeitura
+---
+
+DiarioLeitura
+composes Anotacao
+---
+- paginaAtual: int
+- anotacoes: List<Anotacao>
+---
++ adicionarAnotacao(anotacao: Anotacao): boolean
++ atualizarPagina(pagina: int): void
++ calcularProgresso(): double
++ listarAnotacoes(): List<Anotacao>
++ contarAnotacoes(): int
++ estaVazio(): boolean
++ exibirDiario(): String
+---
+
+Anotacao
+---
+- data: LocalDate
+- texto: String
+- paginaAtual: int
+---
++ validarTexto(): boolean
++ validarPagina(totalPaginas: int): boolean
++ getTexto(): String
++ getData(): LocalDate
++ getPaginaAtual(): int
+---
+
+CirculoLeitura
+association Obra
+composes Participante
+composes Mensagem
+---
+- id: int
+- obra: Obra
+- mediador: Mediador
+- vagas: int
+- quantidadeMetas: int
+- status: StatusCirculo
+- participantes: List<Participante>
+- muralMensagens: List<Mensagem>
+- metaAtual: int
+- quantidadeInicialParticipantes: int
+---
++ inscreverUsuario(usuario: Usuario): boolean
++ iniciarCirculo(): void
++ verificarMeta(): void
++ verificarParticipantesAtivos(): void
++ removerParticipante(participante: Participante): void
++ sairDoCirculo(participante: Participante): void
++ adicionarNotificacao(participante: Participante): void
++ finalizarCirculo(): void
++ descontinuarCirculo(): void
++ verificarConclusao(): boolean
++ calcularProgressoMeta(): double
++ publicarMensagem(mensagem: Mensagem): void
++ listarParticipantes(): List<Participante>
++ listarAndamento(): String
+---
+
+Participante
+association Usuario
+association RegistroLeitura
+---
+- usuario: Usuario
+- registroLeitura: RegistroLeitura
+- notificacoes: int
+- metaAtual: int
+- situacao: String
+---
++ cumprirMeta(): boolean
++ verificarProgresso(): boolean
++ verificarAnotacaoRecente(): boolean
++ receberNotificacao(): void
++ removerDoCirculo(): void
++ sairDoCirculo(): void
++ concluirLeitura(): void
++ calcularProgresso(): double
++ estaAtivo(): boolean
+---
+
+Mensagem
+association Usuario
+---
+- autor: Usuario
+- data: LocalDate
+- texto: String
+- destinatario: Usuario
+---
++ enviar(): void
++ validarMensagem(): boolean
++ exibirMensagem(): String
++ getAutor(): Usuario
++ getDestinatario(): Usuario
++ getData(): LocalDate
+---
+
+OraculoOREO
+association Obra
+association EstrategiaRecomendacao
+---
+- obras: List<Obra>
+- estrategia: EstrategiaRecomendacao
+---
++ recomendarObra(usuario: Usuario): Obra
++ configurarEstrategia(estrategia: EstrategiaRecomendacao): void
++ adicionarObra(obra: Obra): void
++ listarObrasDisponiveis(usuario: Usuario): List<Obra>
++ verificarDisponibilidade(usuario: Usuario): boolean
+---
+
+EstrategiaRecomendacao
+---
+---
++ recomendar(usuario: Usuario, obras: List<Obra>): Obra
+---
+
+
+EstrategiaPopularidade
+implements EstrategiaRecomendacao
+---
+---
++ recomendar(usuario: Usuario, obras: List<Obra>): Obra
+---
+
+
+EstrategiaTemporal
+implements EstrategiaRecomendacao
+---
+---
++ recomendar(usuario: Usuario, obras: List<Obra>): Obra
+---
+
+
+EstrategiaAfinidade
+implements EstrategiaRecomendacao
+---
+---
++ recomendar(usuario: Usuario, obras: List<Obra>): Obra
+---
+
+
+EstrategiaIndicacaoIdade
+implements EstrategiaRecomendacao
+---
+---
++ recomendar(usuario: Usuario, obras: List<Obra>): Obra
+---
+
+
+EstrategiaNovaExperiencia
+implements EstrategiaRecomendacao
+---
+---
++ recomendar(usuario: Usuario, obras: List<Obra>): Obra
+---
+
+Genero
+---
++ static ROMANCE: Genero
++ static FICCAO: Genero
++ static BIOGRAFIA: Genero
++ static INFANTIL: Genero
++ static LITERATURA: Genero
++ static CIENTIFICO: Genero
+---
+---
+
+
+Formato
+---
++ static PDF: Formato
++ static EPUB: Formato
+---
+---
+
+
+StatusLeitura
+---
++ static INICIADA: StatusLeitura
++ static CONCLUIDA: StatusLeitura
+---
+---
+
+
+StatusCirculo
+---
++ static ACEITANDO_INSCRICOES: StatusCirculo
++ static INICIADO: StatusCirculo
++ static DESCONTINUADO: StatusCirculo
++ static FINALIZADO: StatusCirculo
+---
+---
